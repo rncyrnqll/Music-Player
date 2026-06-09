@@ -1,14 +1,43 @@
 from tkinter import *
 import pygame
 from tkinter import filedialog
+import time
+from mutagen.mp3 import MP3
 
 root = Tk()
 root.title('Sounds')
 root.iconbitmap('')
-root.geometry("500x300")
+root.geometry("500x350")
 
 # Initialize Pygame Mixer
 pygame.mixer.init()
+
+# Grab Song Length Time Info
+def play_time():
+    # Grab Current Song Elapsed Time
+    current_time = pygame.mixer.music.get_pos() / 1000
+
+    # convert time format
+    converted_current_time = time.strftime('%M:%S', time.gmtime(current_time))
+
+    # Get Currently Playing Song
+    #current_song = song_box.curselection()
+    # Grab song title from playlist
+    song = song_box.get(ACTIVE)
+    # add directory structure and mp3 to song title
+    song = f'C:/Users/Rency/Desktop/Sounds/audio/{song}.mp3'
+    # Load song with Mutagen
+    song_mut = MP3(song)
+    # Get Song Length
+    song_length = song_mut.info.length
+    # Concert to Time Format
+    converted_song_length = time.strftime('%M:%S', time.gmtime(song_length))
+
+    # Output time to status bar
+    status_bar.config(text=f'Time Elapsed: {converted_current_time} of  {converted_song_length}  ')
+
+    # update time
+    status_bar.after(1000, play_time)
 
 # Add Song Function
 def add_song():
@@ -40,10 +69,16 @@ def play():
     pygame.mixer.music.load(song)
     pygame.mixer.music.play(loops=0)
 
+    # Call the play_time function to get song length
+    play_time()
+
 # Stop playing current song
 def stop():
     pygame.mixer.music.stop()
     song_box.selection_clear(ACTIVE)
+
+    # Clear the status bar
+    status_bar.config(text='')
 
 # Play The Next Song in the playlist
 def next_song():
@@ -51,7 +86,7 @@ def next_song():
     next_one = song_box.curselection()
     # Add one to the current song number
     next_one = next_one[0]+1
-    # Gtab song title from playlist
+    # Grab song title from playlist
     song = song_box.get(next_one)
     # add directory structure and mp3 to song title
     song = f'C:/Users/Rency/Desktop/Sounds/audio/{song}.mp3'
@@ -167,6 +202,11 @@ remove_song_menu = Menu(my_menu)
 my_menu.add_cascade(label="Remove Songs", menu=remove_song_menu)
 remove_song_menu.add_command(label="Delete A Song From Playlist", command=delete_song)
 remove_song_menu.add_command(label="Delete All Songs From Playlist", command=delete_all_songs)
+
+# Create Status Bar
+status_bar = Label(root, text='', bd=1, relief=GROOVE, anchor=E)
+status_bar.pack(fill=X, side=BOTTOM, ipady=2)
+
 
 
 root.mainloop()
